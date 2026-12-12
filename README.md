@@ -33,6 +33,19 @@ Pro Analyse werden ein Bild und ein kurzer Text verschickt.
 
 Im Modus „Nur wenn ich frage“ wird es deutlich günstiger. Die Seite zeigt eine laufende Kostenschätzung an.
 
+## Veröffentlichung (GitHub + Cloudflare Pages)
+
+Bei jedem Push auf `main` baut GitHub Actions die Seite und lädt `docs/` zu Cloudflare Pages hoch. Die Seite ist dann unter `https://poker-coach-live.pages.dev` erreichbar. Jeder Pull Request bekommt eine eigene Vorschau-Adresse, die als Kommentar im PR erscheint.
+
+Einmalig einrichten: Unter GitHub → Repository → **Settings → Secrets and variables → Actions → New repository secret** zwei Secrets anlegen:
+
+| Name | Wert |
+|---|---|
+| `CLOUDFLARE_API_TOKEN` | API-Token aus Cloudflare (My Profile → API Tokens) mit der Berechtigung **Account → Cloudflare Pages → Edit** |
+| `CLOUDFLARE_ACCOUNT_ID` | Account-ID (Cloudflare-Dashboard → Workers & Pages, rechte Spalte) |
+
+Das Pages-Projekt `poker-coach-live` legt der Workflow beim ersten Lauf selbst an. Eine eigene Domain kannst du danach im Cloudflare-Dashboard unter dem Projekt → Custom domains verbinden.
+
 ## Entwicklung
 
 ```bash
