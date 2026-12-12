@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f2e22">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Poker-Coach Live</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ EINRICHTUNG ============ -->
+<main id="setup" class="view">
+  <header class="hero">
+    <div class="logo">♠♥</div>
+    <h1>Poker-Coach Live</h1>
+    <p class="sub">Die Handykamera filmt den Tisch von oben, eine KI schaut mit und sagt dir über die Kopfhörer, was du als Nächstes tun solltest.</p>
+  </header>
+
+  <section class="card consent">
+    <label class="check">
+      <input type="checkbox" id="consent">
+      <span><strong>Alle am Tisch wissen Bescheid und sind einverstanden</strong>, dass gefilmt, mitgehört und ein KI-Coach benutzt wird.</span>
+    </label>
+    <p class="hint">In Casinos, Pokerclubs, Turnieren und online ist so ein Hilfsmittel verboten. Nur für private Runden, in denen es alle okay finden.</p>
+  </section>
+
+  <section class="card">
+    <h2>KI-Zugang</h2>
+    <label class="field">
+      <span>Anthropic-API-Schlüssel</span>
+      <input type="password" id="apiKey" autocomplete="off" placeholder="sk-ant-…" spellcheck="false">
+    </label>
+    <label class="check small">
+      <input type="checkbox" id="rememberKey" checked>
+      <span>Auf diesem Gerät merken (wird nur lokal im Browser gespeichert)</span>
+    </label>
+    <p class="hint">Einen Schlüssel bekommst du unter platform.claude.com → API Keys. Er wird direkt vom Handy an die KI geschickt, nirgendwo sonst hin.</p>
+    <label class="field">
+      <span>Modell</span>
+      <select id="model"></select>
+    </label>
+    <label class="field">
+      <span>Denktiefe</span>
+      <select id="effort">
+        <option value="low">Schnell (empfohlen live)</option>
+        <option value="medium">Mittel</option>
+        <option value="high">Gründlich (langsamer)</option>
+      </select>
+    </label>
+  </section>
+
+  <section class="card">
+    <h2>Spiel</h2>
+    <div class="grid2">
+      <label class="field">
+        <span>Variante</span>
+        <select id="game">
+          <option value="nlh">No-Limit Hold'em</option>
+          <option value="plo">Pot-Limit Omaha</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Spieler am Tisch</span>
+        <input type="number" id="players" min="2" max="10" value="6" inputmode="numeric">
+      </label>
+      <label class="field">
+        <span>Blinds</span>
+        <input type="text" id="blinds" placeholder="z. B. 5/10">
+      </label>
+      <label class="field">
+        <span>Startstack</span>
+        <input type="text" id="stack" placeholder="z. B. 1000">
+      </label>
+    </div>
+    <label class="field">
+      <span>Wo sitzt du im Kamerabild?</span>
+      <select id="seat">
+        <option value="unten">Unten im Bild (Handy über dir)</option>
+        <option value="oben">Oben im Bild</option>
+        <option value="links">Links im Bild</option>
+        <option value="rechts">Rechts im Bild</option>
+      </select>
+    </label>
+    <label class="field">
+      <span>Spielstil</span>
+      <select id="style">
+        <option value="ausgewogen">Ausgewogen (GTO-nah)</option>
+        <option value="tag">Tight-aggressiv</option>
+        <option value="heimrunde">Gegen lockere Hobbyspieler</option>
+      </select>
+    </label>
+  </section>
+
+  <section class="card">
+    <h2>Ablauf</h2>
+    <label class="field">
+      <span>Wann soll die KI schauen?</span>
+      <select id="mode">
+        <option value="auto">Automatisch bei Änderungen am Tisch</option>
+        <option value="manual">Nur wenn ich frage (Knopf oder „Coach“ sagen)</option>
+      </select>
+    </label>
+    <div class="grid2">
+      <label class="field">
+        <span>Mindestabstand (Sek.)</span>
+        <input type="number" id="minInterval" min="2" max="120" value="6" inputmode="numeric">
+      </label>
+      <label class="field">
+        <span>Empfindlichkeit</span>
+        <select id="sensitivity">
+          <option value="low">Niedrig</option>
+          <option value="mid">Mittel</option>
+          <option value="high">Hoch</option>
+        </select>
+      </label>
+    </div>
+    <label class="check small">
+      <input type="checkbox" id="onlyMyTurn" checked>
+      <span>Automatisch nur ansagen, wenn ich vermutlich am Zug bin</span>
+    </label>
+    <label class="check small">
+      <input type="checkbox" id="listen" checked>
+      <span>Tischgespräche mithören (Ansagen wie „Raise auf 40“ helfen der KI; „Coach“ sagen fragt die KI)</span>
+    </label>
+    <label class="check small">
+      <input type="checkbox" id="record" checked>
+      <span>Ganze Session als Video aufzeichnen (zum Speichern am Ende)</span>
+    </label>
+    <label class="field">
+      <span>Sprechtempo: <output id="rateOut">1.1</output></span>
+      <input type="range" id="rate" min="0.7" max="1.6" step="0.1" value="1.1">
+    </label>
+  </section>
+
+  <p id="setupError" class="error" hidden></p>
+  <button id="startBtn" class="btn primary big">Kamera starten</button>
+  <p class="hint center">Tipp: Kopfhörer vorher verbinden. Das Handy mit der Rückkamera nach unten über dem Tisch befestigen.</p>
+</main>
+
+<!-- ============ LIVE ============ -->
+<main id="live" class="view" hidden>
+  <div class="cam">
+    <video id="video" playsinline muted autoplay></video>
+    <div class="badge rec"><span class="dot"></span><span id="recTime">00:00</span></div>
+    <div class="badge active">KI-Coach aktiv</div>
+    <div id="scanBar" class="scan" hidden></div>
+  </div>
+
+  <section class="advice card" id="advice">
+    <div class="row">
+      <div id="action" class="action">Bereit</div>
+      <div id="amount" class="amount"></div>
+    </div>
+    <p id="reason" class="reason">Die KI schaut, sobald sich am Tisch etwas tut – oder tippe auf „Was soll ich tun?“.</p>
+    <div class="facts">
+      <div><span class="lbl">Straße</span><span id="street">–</span></div>
+      <div><span class="lbl">Board</span><span id="board" class="cards">–</span></div>
+      <div><span class="lbl">Pot</span><span id="pot">–</span></div>
+      <div><span class="lbl">Sicherheit</span><span id="confidence">–</span></div>
+    </div>
+    <p id="status" class="status"></p>
+  </section>
+
+  <section class="card mine">
+    <div class="row between">
+      <h2>Meine Karten</h2>
+      <button id="clearCards" class="btn ghost small">Löschen</button>
+    </div>
+    <div id="slots" class="slots"></div>
+    <div id="picker" class="picker" hidden>
+      <div id="ranks" class="ranks"></div>
+      <div id="suits" class="suits"></div>
+    </div>
+    <p class="hint">Verdeckte Karten sieht die Kamera nicht – tippe sie hier ein oder zeig sie kurz in die Kamera.</p>
+  </section>
+
+  <div class="actions">
+    <button id="askBtn" class="btn primary big">Was soll ich tun?</button>
+    <div class="row gap">
+      <button id="repeatBtn" class="btn">Wiederholen</button>
+      <button id="newHandBtn" class="btn">Neue Hand</button>
+      <button id="muteBtn" class="btn">Ton an</button>
+    </div>
+    <button id="stopBtn" class="btn danger">Stopp</button>
+  </div>
+
+  <section class="card small-print">
+    <p><span class="lbl">Gehört:</span> <span id="heard">–</span></p>
+    <p><span class="lbl">Analysen:</span> <span id="stats">0 · ca. $0.00</span></p>
+  </section>
+</main>
+
+<!-- ============ ENDE ============ -->
+<main id="done" class="view" hidden>
+  <header class="hero">
+    <div class="logo">♣♦</div>
+    <h1>Session beendet</h1>
+    <p id="summary" class="sub"></p>
+  </header>
+  <a id="download" class="btn primary big" hidden>Video speichern</a>
+  <p id="downloadHint" class="hint center"></p>
+  <button id="againBtn" class="btn big">Neue Session</button>
+</main>
+
+<div id="toast" class="toast" hidden></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

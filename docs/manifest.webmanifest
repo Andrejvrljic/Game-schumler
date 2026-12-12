@@ -1,0 +1,10 @@
+{
+  "name": "Poker-Coach Live",
+  "short_name": "Poker-Coach",
+  "start_url": ".",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f2e22",
+  "theme_color": "#0f2e22",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

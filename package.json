@@ -1,0 +1,24 @@
+{
+  "name": "poker-coach-live",
+  "version": "1.0.0",
+  "description": "Live-Poker-Coach im Browser: Handykamera + Claude + Sprachausgabe",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --format=esm --minify --target=es2020,safari15 --outfile=docs/app.js",
+    "serve": "npx --yes http-server docs -p 8080"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Andrejvrljic/Game-schumler.git"
+  },
+  "license": "UNLICENSED",
+  "bugs": {
+    "url": "https://github.com/Andrejvrljic/Game-schumler/issues"
+  },
+  "homepage": "https://github.com/Andrejvrljic/Game-schumler#readme",
+  "devDependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "esbuild": "^0.28.2"
+  },
+  "private": true,
+  "type": "module"
+}
